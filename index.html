@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smol Ina Cookie</title>
+<style>body{margin:0;background:#14101f;color:#f5f0ff;font-family:sans-serif;text-align:center}
+h1{margin:24px 0 4px}.count{font-size:40px;font-weight:700;color:#f2b04a}
+#cookie{font-size:120px;background:none;border:0;cursor:pointer;padding:20px}
+#cookie:active{transform:scale(.94)}button.buy{background:#46387a;color:#fff;border:0;border-radius:999px;
+padding:14px 22px;margin:6px;font-size:16px;min-height:44px}button.buy:disabled{opacity:.4}
+.msg{min-height:28px;color:#c9bde8}</style></head><body>
+<h1>Smol Ina Cookie</h1><div class="msg" id="msg">Wah! Give me cookies, Takodachi.</div>
+<div class="count"><span id="n">0</span> 🍪</div>
+<button id="cookie">🍪</button>
+<div><button class="buy" id="b1">Takodachi 幫手 +1/秒（50）</button>
+<button class="buy" id="b2">烤箱 +5/秒（300）</button>
+<button class="buy" id="b3">餅乾工廠 +25/秒（1500）</button></div>
+<div class="msg">每秒 <span id="ps">0</span> 片</div>
+<script>
+let s=JSON.parse(localStorage.getItem('smol-ina-cookie')||'{"n":0,"a":0,"b":0,"c":0}');
+const $=id=>document.getElementById(id),msgs=["More cookies!","I'm an idol, feed me.","Insolent Takodachi, faster!","Wah!","Cookies are mine."];
+function ps(){return s.a+s.b*5+s.c*25}
+function draw(){$('n').textContent=Math.floor(s.n);$('ps').textContent=ps();
+$('b1').disabled=s.n<50;$('b2').disabled=s.n<300;$('b3').disabled=s.n<1500;
+localStorage.setItem('smol-ina-cookie',JSON.stringify(s))}
+$('cookie').onclick=()=>{s.n++;if(Math.random()<.08)$('msg').textContent=msgs[Math.floor(Math.random()*msgs.length)];draw()};
+$('b1').onclick=()=>{if(s.n>=50){s.n-=50;s.a++;draw()}};
+$('b2').onclick=()=>{if(s.n>=300){s.n-=300;s.b++;draw()}};
+$('b3').onclick=()=>{if(s.n>=1500){s.n-=1500;s.c++;draw()}};
+setInterval(()=>{s.n+=ps()/10;draw()},100);draw();
+</script></body></html>

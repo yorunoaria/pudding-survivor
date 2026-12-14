@@ -15,7 +15,8 @@ background:#46387a;color:#fff;font-size:17px;min-height:56px}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let p={x:210,y:280,hp:100,maxhp:100,lv:1,exp:0,need:5,speed:2.6};
 let enemies=[],shots=[],gems=[],keys={},t=0,cookies=0,over=false,paused=false;
-let skills={bolt:{lv:1,cd:0,name:'餅乾飛彈'},orbit:{lv:0,name:'環繞餅乾'},nova:{lv:0,cd:0,name:'Wah 新星'},heal:{lv:0,name:'餅乾回復'}};
+let skills={bolt:{lv:1,cd:0},orbit:{lv:0},nova:{lv:0,cd:0},heal:{lv:0},chain:{lv:0,cd:0},frost:{lv:0},summon:{lv:0}};
+let passives={crit:0,magnet:0,regen:0,area:0};
 let talents={dmg:0,spd:0,hp:0};
 addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
 let joy=null;cv.addEventListener('pointerdown',e=>joy={x:e.offsetX,y:e.offsetY});
@@ -24,16 +25,21 @@ addEventListener('pointerup',()=>joy=null);
 function spawn(){let a=Math.random()*6.28,d=340;let hp=8+t*0.35;
 enemies.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,hp,maxhp:hp,sp:0.7+Math.random()*0.5+t*0.004,r:14})}
 function levelUp(){paused=true;let opts=document.getElementById('opts');opts.innerHTML='';
-let pool=[['bolt','餅乾飛彈 Lv+1：多一發飛彈'],['orbit','環繞餅乾 Lv+1：身邊多一顆旋轉餅乾'],
-['nova','Wah 新星 Lv+1：定期震退周圍敵人'],['heal','餅乾回復 Lv+1：撿餅乾回更多 HP'],
+let pool=[['bolt','💎 餅乾飛彈 Lv+1：多一發飛彈'],['orbit','💎 環繞餅乾 Lv+1：身邊多一顆旋轉餅乾'],
+['nova','💎 Wah 新星 Lv+1：定期震退周圍敵人'],['heal','💎 餅乾回復 Lv+1：撿餅乾回更多 HP'],
+['chain','💎 連鎖閃電 Lv+1：電擊跳躍更多敵人'],['frost','💎 寒冰光環 Lv+1：周圍敵人變慢又受傷'],
+['summon','💎 召喚 Takodachi Lv+1：小章魚幫你打'],
+['crit','天賦：暴擊率 +10%（暴擊 3 倍傷害）'],['magnet','天賦：磁鐵範圍 +60%'],
+['regen','天賦：每秒回復 +0.5 HP'],['area','天賦：技能範圍 +15%'],
 ['dmg','天賦：傷害 +20%'],['spd','天賦：移速 +10%'],['hp','天賦：HP 上限 +25 並回復']];
 pool.sort(()=>Math.random()-.5).slice(0,3).forEach(([k,label])=>{
 let b=document.createElement('button');b.textContent=label;
-b.onclick=()=>{if(skills[k])skills[k].lv++;else talents[k]++;
+b.onclick=()=>{if(skills[k])skills[k].lv++;else if(k in passives)passives[k]++;else talents[k]++;
 if(k=='hp'){p.maxhp+=25;p.hp+=25}document.getElementById('choices').style.display='none';paused=false};
 opts.appendChild(b)});
 document.getElementById('choices').style.display='block'}
-function dmgMul(){return 1+talents.dmg*0.2}
+function dmgMul(){return (1+talents.dmg*0.2)*(Math.random()<passives.crit*0.1?3:1)}
+function areaMul(){return 1+passives.area*0.15}
 function step(){if(over||paused)return;t+=1/60;
 let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
 let dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
@@ -50,8 +56,19 @@ skills.nova.cd-=1/60;
 if(skills.nova.lv&&skills.nova.cd<=0){skills.nova.cd=3.5;
 enemies.forEach(e=>{let d=Math.hypot(e.x-p.x,e.y-p.y);
 if(d<110){e.hp-=10*skills.nova.lv*dmgMul();e.x+=(e.x-p.x)/d*36;e.y+=(e.y-p.y)/d*36}})}
+skills.chain.cd-=1/60;
+if(skills.chain.lv&&skills.chain.cd<=0&&enemies.length){skills.chain.cd=1.2;
+let cur=enemies.reduce((a,e)=>Math.hypot(e.x-p.x,e.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?e:a);
+for(let i=0;i<2+skills.chain.lv&&cur;i++){cur.hp-=9*dmgMul();let nx=null,bd=130;
+enemies.forEach(e=>{if(e!==cur&&e.hp>0){let d=Math.hypot(e.x-cur.x,e.y-cur.y);if(d<bd){bd=d;nx=e}}});cur=nx}}
+p.hp=Math.min(p.maxhp,p.hp+passives.regen*0.5/60);
 enemies=enemies.filter(e=>{let d=Math.hypot(p.x-e.x,p.y-e.y)||1;
-e.x+=(p.x-e.x)/d*e.sp;e.y+=(p.y-e.y)/d*e.sp;
+let slow=(skills.frost.lv&&d<95*areaMul())?0.55:1;
+if(slow<1)e.hp-=0.12*skills.frost.lv*dmgMul();
+e.x+=(p.x-e.x)/d*e.sp*slow;e.y+=(p.y-e.y)/d*e.sp*slow;
+if(skills.summon.lv)for(let i=0;i<skills.summon.lv;i++){let a=t*1.4+i*6.28/skills.summon.lv;
+let sx=p.x+Math.cos(a)*80,sy=p.y+Math.sin(a)*80;
+if(Math.hypot(e.x-sx,e.y-sy)<30)e.hp-=0.3*dmgMul()}
 if(skills.orbit.lv){for(let i=0;i<skills.orbit.lv;i++){let a=t*2.6+i*6.28/skills.orbit.lv;
 let ox=p.x+Math.cos(a)*52,oy=p.y+Math.sin(a)*52;
 if(Math.hypot(e.x-ox,e.y-oy)<24)e.hp-=0.35*dmgMul()}}
@@ -61,7 +78,9 @@ if(e.hp<=0){gems.push({x:e.x,y:e.y});return false}return true});
 shots=shots.filter(s=>{s.x+=s.vx;s.y+=s.vy;let hit=false;
 enemies.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<18){e.hp-=s.dmg;hit=true}});
 return!hit&&s.x>-20&&s.x<440&&s.y>-20&&s.y<580});
-gems=gems.filter(g=>{if(Math.hypot(g.x-p.x,g.y-p.y)<24){cookies++;p.exp++;
+gems=gems.filter(g=>{let gd=Math.hypot(g.x-p.x,g.y-p.y);
+if(gd<90*(1+passives.magnet*0.6)&&gd>24){g.x+=(p.x-g.x)/gd*3;g.y+=(p.y-g.y)/gd*3}
+if(gd<24){cookies++;p.exp++;
 p.hp=Math.min(p.maxhp,p.hp+skills.heal.lv*0.6);
 if(p.exp>=p.need){p.exp=0;p.lv++;p.need=Math.round(p.need*1.45);levelUp()}return false}return true});
 document.getElementById('lv').textContent=p.lv;
@@ -74,6 +93,10 @@ enemies.forEach(e=>{ctx.font='26px serif';ctx.fillText('👾',e.x-13,e.y+9)});
 shots.forEach(s=>{ctx.font='16px serif';ctx.fillText('🍪',s.x-8,s.y+6)});
 if(skills.orbit.lv)for(let i=0;i<skills.orbit.lv;i++){let a=t*2.6+i*6.28/skills.orbit.lv;
 ctx.font='20px serif';ctx.fillText('🍪',p.x+Math.cos(a)*52-10,p.y+Math.sin(a)*52+7)}
+if(skills.summon.lv)for(let i=0;i<skills.summon.lv;i++){let a=t*1.4+i*6.28/skills.summon.lv;
+ctx.font='22px serif';ctx.fillText('🐙',p.x+Math.cos(a)*80-11,p.y+Math.sin(a)*80+8)}
+if(skills.frost.lv){ctx.strokeStyle='rgba(120,200,255,.35)';ctx.beginPath();
+ctx.arc(p.x,p.y,95*areaMul(),0,6.28);ctx.stroke()}
 ctx.font='34px serif';ctx.fillText('🐙',p.x-17,p.y+12);
 ctx.fillStyle='#46387a';ctx.fillRect(10,10,140,10);
 ctx.fillStyle='#f2b04a';ctx.fillRect(10,10,140*p.exp/p.need,10)}

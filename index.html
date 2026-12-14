@@ -1,51 +1,81 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smol Ina Roguelike</title>
-<style>body{margin:0;background:#14101f;color:#f5f0ff;font-family:sans-serif;text-align:center}
-h1{margin:16px 0 4px;font-size:24px}.stats{color:#f2b04a;font-weight:700;margin:6px}
-#grid{display:grid;grid-template-columns:repeat(9,34px);gap:2px;justify-content:center;margin:10px}
-.cell{width:34px;height:34px;background:#241c42;border-radius:6px;font-size:22px;line-height:34px}
-.wall{background:#0d0a18}.pad button{width:56px;height:56px;margin:3px;border:0;border-radius:14px;
-background:#46387a;color:#fff;font-size:22px}.msg{min-height:26px;color:#c9bde8;padding:0 12px}
-button.act{background:#f2b04a;color:#241c42;border:0;border-radius:999px;padding:12px 22px;font-weight:700;margin:8px}</style>
-</head><body><h1>Smol Ina Roguelike</h1>
-<div class="stats">層 <span id="floor">1</span>・HP <span id="hp">20</span>・餅乾 <span id="cookies">0</span>・攻擊 <span id="atk">3</span></div>
-<div id="grid"></div><div class="msg" id="msg">Wah! 收集餅乾，找到樓梯下去。撞敵人就是攻擊。</div>
-<div class="pad"><button onclick="move(0,-1)">▲</button><br>
-<button onclick="move(-1,0)">◀</button><button onclick="move(0,1)">▼</button><button onclick="move(1,0)">▶</button></div>
-<button class="act" onclick="reset()">重新開始</button>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Smol Ina Survivor</title>
+<style>body{margin:0;background:#14101f;color:#f5f0ff;font-family:sans-serif;text-align:center;overflow:hidden}
+#hud{padding:8px;font-weight:700;color:#f2b04a}canvas{background:#1d1733;display:block;margin:0 auto;touch-action:none}
+#choices{display:none;position:fixed;inset:0;background:rgba(10,6,24,.88);padding-top:18vh}
+#choices button{display:block;width:min(86vw,360px);margin:10px auto;padding:16px;border:0;border-radius:16px;
+background:#46387a;color:#fff;font-size:17px;min-height:56px}
+#msg{color:#c9bde8;min-height:24px;padding:4px}</style></head><body>
+<div id="hud">Lv.<span id="lv">1</span> HP <span id="hp">100</span> 餅乾 <span id="ck">0</span> 時間 <span id="tm">0</span>s</div>
+<canvas id="cv" width="420" height="560"></canvas>
+<div id="msg">Wah! 移動閃避，武器自動攻擊。撿餅乾升級選寶石。</div>
+<div id="choices"><h2>升級！選一顆技能寶石</h2><div id="opts"></div></div>
 <script>
-const W=9,H=9;let g,p,floor,hp,cookies,atk,over;
-function reset(){floor=1;hp=20;cookies=0;atk=3;over=false;gen();draw()}
-function gen(){g=[];for(let y=0;y<H;y++){g[y]=[];for(let x=0;x<W;x++)
-g[y][x]=(x==0||y==0||x==W-1||y==H-1||Math.random()<.12)?'#':'.'}
-p={x:1,y:1};g[1][1]='.';
-let placed=0;while(placed<3+floor){let x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2));
-if(g[y][x]=='.'&&!(x==1&&y==1)){g[y][x]='E';placed++}}
-placed=0;while(placed<4){let x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2));
-if(g[y][x]=='.'){g[y][x]='C';placed++}}
-let sx,sy;do{sx=1+Math.floor(Math.random()*(W-2));sy=1+Math.floor(Math.random()*(H-2))}while(g[sy][sx]!='.'||(sx<4&&sy<4));
-g[sy][sx]='S'}
-function draw(){const el=document.getElementById('grid');el.innerHTML='';
-for(let y=0;y<H;y++)for(let x=0;x<W;x++){let d=document.createElement('div');d.className='cell';
-let c=g[y][x];if(x==p.x&&y==p.y)d.textContent='🐙';
-else if(c=='#'){d.className+=' wall';d.textContent=''}
-else d.textContent=c=='E'?'👾':c=='C'?'🍪':c=='S'?'🪜':'';
-el.appendChild(d)}
-floorEl(); }
-function floorEl(){document.getElementById('floor').textContent=floor;
-document.getElementById('hp').textContent=hp;document.getElementById('cookies').textContent=cookies;
-document.getElementById('atk').textContent=atk}
-function say(t){document.getElementById('msg').textContent=t}
-function move(dx,dy){if(over)return;let x=p.x+dx,y=p.y+dy,c=g[y][x];
-if(c=='#'){say('牆。Smol Ina 不走牆。');return}
-if(c=='E'){let dmg=1+Math.floor(Math.random()*floor);hp-=dmg;g[y][x]='.';cookies+=2;
-say('打倒敵人，掉 2 片餅乾，HP -'+dmg);
-if(hp<=0){over=true;say('倒下了。收集 '+cookies+' 片餅乾，到了第 '+floor+' 層。按重新開始。')} }
-else if(c=='C'){cookies++;g[y][x]='.';say('餅乾 +1。都是 Smol Ina 的。')}
-else if(c=='S'){floor++;hp+=3;if(floor%3==0)atk++;gen();say('第 '+floor+' 層。HP +3'+(floor%3==0?'，攻擊 +1':''));draw();return}
-p={x,y};draw()}
-document.addEventListener('keydown',e=>{let m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
-if(m)move(m[0],m[1])});
-reset();
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let p={x:210,y:280,hp:100,maxhp:100,lv:1,exp:0,need:5,speed:2.6};
+let enemies=[],shots=[],gems=[],keys={},t=0,cookies=0,over=false,paused=false;
+let skills={bolt:{lv:1,cd:0,name:'餅乾飛彈'},orbit:{lv:0,name:'環繞餅乾'},nova:{lv:0,cd:0,name:'Wah 新星'},heal:{lv:0,name:'餅乾回復'}};
+let talents={dmg:0,spd:0,hp:0};
+addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
+let joy=null;cv.addEventListener('pointerdown',e=>joy={x:e.offsetX,y:e.offsetY});
+cv.addEventListener('pointermove',e=>{if(joy)joy.dx=e.offsetX-joy.x,joy.dy=e.offsetY-joy.y});
+addEventListener('pointerup',()=>joy=null);
+function spawn(){let a=Math.random()*6.28,d=340;let hp=8+t*0.35;
+enemies.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,hp,maxhp:hp,sp:0.7+Math.random()*0.5+t*0.004,r:14})}
+function levelUp(){paused=true;let opts=document.getElementById('opts');opts.innerHTML='';
+let pool=[['bolt','餅乾飛彈 Lv+1：多一發飛彈'],['orbit','環繞餅乾 Lv+1：身邊多一顆旋轉餅乾'],
+['nova','Wah 新星 Lv+1：定期震退周圍敵人'],['heal','餅乾回復 Lv+1：撿餅乾回更多 HP'],
+['dmg','天賦：傷害 +20%'],['spd','天賦：移速 +10%'],['hp','天賦：HP 上限 +25 並回復']];
+pool.sort(()=>Math.random()-.5).slice(0,3).forEach(([k,label])=>{
+let b=document.createElement('button');b.textContent=label;
+b.onclick=()=>{if(skills[k])skills[k].lv++;else talents[k]++;
+if(k=='hp'){p.maxhp+=25;p.hp+=25}document.getElementById('choices').style.display='none';paused=false};
+opts.appendChild(b)});
+document.getElementById('choices').style.display='block'}
+function dmgMul(){return 1+talents.dmg*0.2}
+function step(){if(over||paused)return;t+=1/60;
+let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+let dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+if(joy&&joy.dx){let l=Math.hypot(joy.dx,joy.dy)||1;dx=joy.dx/l;dy=joy.dy/l}
+let sp=p.speed*(1+talents.spd*0.1);p.x+=dx*sp;p.y+=dy*sp;
+p.x=Math.max(16,Math.min(404,p.x));p.y=Math.max(16,Math.min(544,p.y));
+if(Math.random()<0.02+t*0.0006)spawn();
+skills.bolt.cd-=1/60;
+if(skills.bolt.cd<=0&&enemies.length){skills.bolt.cd=0.55;
+for(let i=0;i<skills.bolt.lv;i++){let e=enemies[Math.floor(Math.random()*enemies.length)];
+let a=Math.atan2(e.y-p.y,e.x-p.x)+(i-(skills.bolt.lv-1)/2)*0.18;
+shots.push({x:p.x,y:p.y,vx:Math.cos(a)*6,vy:Math.sin(a)*6,dmg:6*dmgMul()})}}
+skills.nova.cd-=1/60;
+if(skills.nova.lv&&skills.nova.cd<=0){skills.nova.cd=3.5;
+enemies.forEach(e=>{let d=Math.hypot(e.x-p.x,e.y-p.y);
+if(d<110){e.hp-=10*skills.nova.lv*dmgMul();e.x+=(e.x-p.x)/d*36;e.y+=(e.y-p.y)/d*36}})}
+enemies=enemies.filter(e=>{let d=Math.hypot(p.x-e.x,p.y-e.y)||1;
+e.x+=(p.x-e.x)/d*e.sp;e.y+=(p.y-e.y)/d*e.sp;
+if(skills.orbit.lv){for(let i=0;i<skills.orbit.lv;i++){let a=t*2.6+i*6.28/skills.orbit.lv;
+let ox=p.x+Math.cos(a)*52,oy=p.y+Math.sin(a)*52;
+if(Math.hypot(e.x-ox,e.y-oy)<24)e.hp-=0.35*dmgMul()}}
+if(d<26){p.hp-=0.35;if(p.hp<=0){over=true;
+document.getElementById('msg').textContent='倒下了。存活 '+Math.floor(t)+' 秒，收集 '+cookies+' 片餅乾。重新整理再來。'}}
+if(e.hp<=0){gems.push({x:e.x,y:e.y});return false}return true});
+shots=shots.filter(s=>{s.x+=s.vx;s.y+=s.vy;let hit=false;
+enemies.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<18){e.hp-=s.dmg;hit=true}});
+return!hit&&s.x>-20&&s.x<440&&s.y>-20&&s.y<580});
+gems=gems.filter(g=>{if(Math.hypot(g.x-p.x,g.y-p.y)<24){cookies++;p.exp++;
+p.hp=Math.min(p.maxhp,p.hp+skills.heal.lv*0.6);
+if(p.exp>=p.need){p.exp=0;p.lv++;p.need=Math.round(p.need*1.45);levelUp()}return false}return true});
+document.getElementById('lv').textContent=p.lv;
+document.getElementById('hp').textContent=Math.ceil(p.hp);
+document.getElementById('ck').textContent=cookies;
+document.getElementById('tm').textContent=Math.floor(t)}
+function draw(){ctx.clearRect(0,0,420,560);
+gems.forEach(g=>{ctx.font='16px serif';ctx.fillText('🍪',g.x-8,g.y+6)});
+enemies.forEach(e=>{ctx.font='26px serif';ctx.fillText('👾',e.x-13,e.y+9)});
+shots.forEach(s=>{ctx.font='16px serif';ctx.fillText('🍪',s.x-8,s.y+6)});
+if(skills.orbit.lv)for(let i=0;i<skills.orbit.lv;i++){let a=t*2.6+i*6.28/skills.orbit.lv;
+ctx.font='20px serif';ctx.fillText('🍪',p.x+Math.cos(a)*52-10,p.y+Math.sin(a)*52+7)}
+ctx.font='34px serif';ctx.fillText('🐙',p.x-17,p.y+12);
+ctx.fillStyle='#46387a';ctx.fillRect(10,10,140,10);
+ctx.fillStyle='#f2b04a';ctx.fillRect(10,10,140*p.exp/p.need,10)}
+setInterval(()=>{step();draw()},1000/60);
 </script></body></html>

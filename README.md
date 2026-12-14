@@ -26,4 +26,4 @@ Wah! 一款倖存者類型的網頁小遊戲。收集餅乾，組出你的 build
 
 ## 授權
 
-Copyright (c) 2026 yorunoaria. All rights reserved. 詳見 LICENSE。
+Copyright (c) 2026 Pudding. All rights reserved. 詳見 LICENSE。

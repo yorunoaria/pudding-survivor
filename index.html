@@ -25,6 +25,7 @@ let p={x:210,y:220,hp:100,maxhp:100,lv:1,exp:0,need:5,speed:2.7};
 let enemies=[],shots=[],gems=[],parts=[],summons=[],keys={},t=0,cookies=0,over=false,paused=false;
 let skills={bolt:{lv:1,cd:0},orbit:{lv:0},nova:{lv:0,cd:0},heal:{lv:0},chain:{lv:0,cd:0},frost:{lv:0},summon:{lv:0}};
 let passives={crit:0,magnet:0,regen:0,area:0},talents={dmg:0,spd:0,hp:0};
+let supports={multi:0,pierce:0,explode:0,lifesteal:0,haste:0,chainplus:0,bigsummon:0};
 let joy={active:false,ox:210,oy:535,dx:0,dy:0};
 let meta=JSON.parse(localStorage.getItem('smol-ina-meta')||'{"points":0,"talents":{}}');
 const TALENTS=[['dmg','傷害 +10%',5],['hp','HP 上限 +20',5],['spd','移速 +6%',5],
@@ -46,6 +47,7 @@ function restart(){p={x:210,y:220,hp:100+(meta.talents.hp||0)*20,maxhp:100+(meta
 enemies=[];shots=[];gems=[];parts=[];summons=[];t=0;cookies=0;over=false;paused=false;
 skills={bolt:{lv:1,cd:0},orbit:{lv:meta.talents.orbit||0},nova:{lv:0,cd:0},heal:{lv:0},chain:{lv:0,cd:0},frost:{lv:0},summon:{lv:meta.talents.summon||0}};
 passives={crit:meta.talents.crit||0,magnet:meta.talents.magnet||0,regen:meta.talents.regen||0,area:0};
+supports={multi:0,pierce:0,explode:0,lifesteal:0,haste:0,chainplus:0,bigsummon:0};
 talents={dmg:meta.talents.dmg||0,spd:0,hp:0};
 for(let i=0;i<(meta.talents.summon||0);i++)summons.push({x:p.x+30,y:p.y,cd:0});
 document.getElementById('death').style.display='none';
@@ -74,10 +76,17 @@ let pool=[['bolt','💎 餅乾飛彈 Lv+1 — 自動射向敵人，多一發'],
 ['crit','天賦 暴擊 +10% — 暴擊造成 3 倍傷害'],
 ['magnet','天賦 磁鐵 +60% — 餅乾自動飛向你的範圍變大'],
 ['regen','天賦 回復 +0.5/秒'],['area','天賦 範圍 +15% — 光環與新星更大'],
-['dmg','天賦 傷害 +20%'],['spd','天賦 移速 +10%'],['hp','天賦 HP 上限 +25 並回復']];
+['dmg','天賦 傷害 +20%'],['spd','天賦 移速 +10%'],['hp','天賦 HP 上限 +25 並回復'],
+['multi','🔷 輔助寶石 多重投射 — 飛彈 +1 發，傷害 -10%'],
+['pierce','🔷 輔助寶石 穿透 — 飛彈穿過敵人繼續飛'],
+['explode','🔷 輔助寶石 爆炸 — 飛彈命中時爆炸範圍傷害'],
+['lifesteal','🔷 輔助寶石 吸血 — 擊殺敵人回復 HP'],
+['haste','🔷 輔助寶石 快速施放 — 所有技能冷卻 -15%'],
+['chainplus','🔷 輔助寶石 連鎖增幅 — 閃電多跳 2 個敵人'],
+['bigsummon','🔷 輔助寶石 巨型召喚 — Takodachi 變大、傷害 +80%']];
 pool.sort(()=>Math.random()-.5).slice(0,3).forEach(([k,label])=>{
 let b=document.createElement('button');b.textContent=label;
-b.onclick=()=>{if(skills[k])skills[k].lv++;else if(k in passives)passives[k]++;else talents[k]++;
+b.onclick=()=>{if(skills[k])skills[k].lv++;else if(k in supports)supports[k]++;else if(k in passives)passives[k]++;else talents[k]++;
 if(k=='hp'){p.maxhp+=25;p.hp+=25}
 if(k=='summon')summons.push({x:p.x+30,y:p.y,cd:0});
 document.getElementById('choices').style.display='none';paused=false};
@@ -94,26 +103,26 @@ let sp=p.speed*(1+talents.spd*0.1);p.x+=dx*sp;p.y+=dy*sp;
 p.x=Math.max(18,Math.min(W-18,p.x));p.y=Math.max(18,Math.min(PLAY_H-18,p.y));
 if(Math.random()<0.02+t*0.0007)spawn();
 skills.bolt.cd-=1/60;
-if(skills.bolt.cd<=0&&enemies.length){skills.bolt.cd=0.5;
+if(skills.bolt.cd<=0&&enemies.length){skills.bolt.cd=0.5*Math.pow(0.85,supports.haste);
 let sorted=[...enemies].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
-for(let i=0;i<skills.bolt.lv;i++){let e=sorted[i%sorted.length];
+for(let i=0;i<skills.bolt.lv+supports.multi;i++){let e=sorted[i%sorted.length];
 let a=Math.atan2(e.y-p.y,e.x-p.x);
-shots.push({x:p.x,y:p.y-10,vx:Math.cos(a)*6.5,vy:Math.sin(a)*6.5,dmg:7*dmgMul()})}}
+shots.push({x:p.x,y:p.y-10,vx:Math.cos(a)*6.5,vy:Math.sin(a)*6.5,dmg:7*dmgMul()*Math.pow(0.9,supports.multi),pierce:supports.pierce})}}
 skills.nova.cd-=1/60;
-if(skills.nova.lv&&skills.nova.cd<=0){skills.nova.cd=3.5;burst(p.x,p.y,'#f2b04a',26);
+if(skills.nova.lv&&skills.nova.cd<=0){skills.nova.cd=3.5*Math.pow(0.85,supports.haste);burst(p.x,p.y,'#f2b04a',26);
 enemies.forEach(e=>{let d=Math.hypot(e.x-p.x,e.y-p.y)||1;
 if(d<115*areaMul()){e.hp-=12*skills.nova.lv*dmgMul();e.x+=(e.x-p.x)/d*42;e.y+=(e.y-p.y)/d*42}})}
 skills.chain.cd-=1/60;
-if(skills.chain.lv&&skills.chain.cd<=0&&enemies.length){skills.chain.cd=1.1;
+if(skills.chain.lv&&skills.chain.cd<=0&&enemies.length){skills.chain.cd=1.1*Math.pow(0.85,supports.haste);
 let cur=enemies.reduce((a,e)=>Math.hypot(e.x-p.x,e.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?e:a);
-for(let i=0;i<2+skills.chain.lv&&cur;i++){cur.hp-=10*dmgMul();burst(cur.x,cur.y,'#8fd8ff',7);
+for(let i=0;i<2+skills.chain.lv+supports.chainplus*2&&cur;i++){cur.hp-=10*dmgMul();burst(cur.x,cur.y,'#8fd8ff',7);
 let nx=null,bd=140;enemies.forEach(e=>{if(e!==cur&&e.hp>0){let d=Math.hypot(e.x-cur.x,e.y-cur.y);
 if(d<bd){bd=d;nx=e}}});cur=nx}}
 summons.forEach(s=>{s.cd-=1/60;if(!enemies.length)return;
 let e=enemies.reduce((a,en)=>Math.hypot(en.x-s.x,en.y-s.y)<Math.hypot(a.x-s.x,a.y-s.y)?en:a);
 let d=Math.hypot(e.x-s.x,e.y-s.y)||1;
 if(d>26){s.x+=(e.x-s.x)/d*2.9;s.y+=(e.y-s.y)/d*2.9}
-else if(s.cd<=0){s.cd=0.45;e.hp-=6*skills.summon.lv*dmgMul();burst(e.x,e.y,'#c9a0ff',6)}});
+else if(s.cd<=0){s.cd=0.45*Math.pow(0.85,supports.haste);e.hp-=6*skills.summon.lv*dmgMul()*(1+supports.bigsummon*0.8);burst(e.x,e.y,'#c9a0ff',6)}});
 p.hp=Math.min(p.maxhp,p.hp+passives.regen*0.5/60);
 enemies=enemies.filter(e=>{let d=Math.hypot(p.x-e.x,p.y-e.y)||1;
 let slow=(skills.frost.lv&&d<100*areaMul())?0.5:1;
@@ -126,9 +135,14 @@ if(d<27){p.hp-=0.35;if(p.hp<=0&&!over){over=true;burst(p.x,p.y,'#e88a8a',40);
 let pts=Math.floor(cookies/10);meta.points+=pts;saveMeta();
 document.getElementById('deathinfo').innerHTML='存活 '+Math.floor(t)+' 秒<br>收集 '+cookies+' 片餅乾<br>獲得天賦點數 '+pts+'（累計 '+meta.points+'）';
 document.getElementById('death').style.display='block'}}
-if(e.hp<=0){gems.push({x:e.x,y:e.y});burst(e.x,e.y,'#b8abec',10);return false}return true});
+if(e.hp<=0){gems.push({x:e.x,y:e.y});burst(e.x,e.y,'#b8abec',10);
+if(supports.lifesteal)p.hp=Math.min(p.maxhp,p.hp+supports.lifesteal*0.8);return false}return true});
 shots=shots.filter(s=>{s.x+=s.vx;s.y+=s.vy;let hit=false;
-enemies.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<19){e.hp-=s.dmg;hit=true;burst(s.x,s.y,'#f2b04a',5)}});
+enemies.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<19&&!e['hit'+s.id]){e.hp-=s.dmg;hit=true;
+burst(s.x,s.y,'#f2b04a',5);
+if(supports.explode){burst(s.x,s.y,'#e88a8a',14);
+enemies.forEach(e2=>{if(Math.hypot(e2.x-s.x,e2.y-s.y)<55*areaMul())e2.hp-=s.dmg*0.6})}
+if(s.pierce>0){s.pierce--;hit=false}}});
 return!hit&&s.x>-20&&s.x<W+20&&s.y>-20&&s.y<PLAY_H+20});
 gems=gems.filter(g=>{let gd=Math.hypot(g.x-p.x,g.y-p.y)||1;
 if(gd<95*(1+passives.magnet*0.6)&&gd>24){g.x+=(p.x-g.x)/gd*3.4;g.y+=(p.y-g.y)/gd*3.4}
@@ -175,7 +189,7 @@ ctx.drawImage(takoImg,e.x-20,ey-20,40,40);ctx.restore()}else drawTako(e.x,ey,1,'
 ctx.fillStyle='#46387a';ctx.fillRect(e.x-13,e.y-24,26,4);
 ctx.fillStyle='#e88a8a';ctx.fillRect(e.x-13,e.y-24,26*Math.max(0,e.hp/e.maxhp),4)});
 summons.forEach(s=>{if(takoImg.complete&&takoImg.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,15,0,6.28);ctx.clip();
-ctx.drawImage(takoImg,s.x-18,s.y-18,36,36);ctx.restore()}else drawTako(s.x,s.y,0.8,'#a58fe0')});
+let ss=36+supports.bigsummon*14;ctx.drawImage(takoImg,s.x-ss/2,s.y-ss/2,ss,ss);ctx.restore()}else drawTako(s.x,s.y,0.8,'#a58fe0')});
 shots.forEach(s=>drawCookie(s.x,s.y,7));
 if(skills.orbit.lv)for(let i=0;i<skills.orbit.lv;i++){let a=t*2.8+i*6.28/skills.orbit.lv;
 drawCookie(p.x+Math.cos(a)*54,p.y+Math.sin(a)*54,10)}

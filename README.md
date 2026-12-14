@@ -27,3 +27,7 @@ Wah! 一款倖存者類型的網頁小遊戲。收集餅乾，組出你的 build
 ## 授權
 
 Copyright (c) 2026 Pudding. All rights reserved. 詳見 LICENSE。
+
+## 作者
+
+Pudding，喜歡餅乾和章魚的小小開發者。這個遊戲會慢慢長大，美術、技能、build 一輪一輪疊代。Wah!

@@ -190,7 +190,7 @@ if(supports.multi&&Math.random()<0.5)for(let i=0;i<4;i++){let a=Math.random()*6.
 shots.push({x:s.x,y:s.y,vx:Math.cos(a)*4,vy:Math.sin(a)*4,dmg:s.dmg*0.5,pierce:0,cluster:1})}}
 if(s.pierce>0){s.pierce--;hit=false;
 if(skills.chain.lv){burst(e.x,e.y,'#8fd8ff',8);
-enemies.forEach(e2=>{if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<90)e2.hp-=s.dmg*0.5})}}}
+enemies.forEach(e2=>{if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<90)e2.hp-=s.dmg*0.5})}}});
 return!hit&&s.x>-20&&s.x<W+20&&s.y>-20&&s.y<PLAY_H+20});
 gems=gems.filter(g=>{let gd=Math.hypot(g.x-p.x,g.y-p.y)||1;
 if(gd<95*(1+passives.magnet*0.6)&&gd>24){g.x+=(p.x-g.x)/gd*3.4;g.y+=(p.y-g.y)/gd*3.4}

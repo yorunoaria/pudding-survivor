@@ -111,24 +111,27 @@ shots.push({x:p.x,y:p.y-10,vx:Math.cos(a)*6.5,vy:Math.sin(a)*6.5,dmg:7*dmgMul()*
 skills.nova.cd-=1/60;
 if(skills.nova.lv&&skills.nova.cd<=0){skills.nova.cd=3.5*Math.pow(0.85,supports.haste);burst(p.x,p.y,'#f2b04a',26);
 enemies.forEach(e=>{let d=Math.hypot(e.x-p.x,e.y-p.y)||1;
-if(d<115*areaMul()){e.hp-=12*skills.nova.lv*dmgMul();e.x+=(e.x-p.x)/d*42;e.y+=(e.y-p.y)/d*42}})}
+if(d<115*areaMul()){e.hp-=12*skills.nova.lv*dmgMul();e.x+=(e.x-p.x)/d*42;e.y+=(e.y-p.y)/d*42;
+if(skills.frost.lv){e.hp-=15*skills.frost.lv;burst(e.x,e.y,'#bfeaff',10)}}})}
 skills.chain.cd-=1/60;
 if(skills.chain.lv&&skills.chain.cd<=0&&enemies.length){skills.chain.cd=1.1*Math.pow(0.85,supports.haste);
 let cur=enemies.reduce((a,e)=>Math.hypot(e.x-p.x,e.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?e:a);
 for(let i=0;i<2+skills.chain.lv+supports.chainplus*2&&cur;i++){cur.hp-=10*dmgMul();burst(cur.x,cur.y,'#8fd8ff',7);
+if(supports.explode&&cur.hp<=0){burst(cur.x,cur.y,'#e88a8a',12);
+enemies.forEach(e2=>{if(Math.hypot(e2.x-cur.x,e2.y-cur.y)<60)e2.hp-=8})}
 let nx=null,bd=140;enemies.forEach(e=>{if(e!==cur&&e.hp>0){let d=Math.hypot(e.x-cur.x,e.y-cur.y);
 if(d<bd){bd=d;nx=e}}});cur=nx}}
 summons.forEach(s=>{s.cd-=1/60;if(!enemies.length)return;
 let e=enemies.reduce((a,en)=>Math.hypot(en.x-s.x,en.y-s.y)<Math.hypot(a.x-s.x,a.y-s.y)?en:a);
 let d=Math.hypot(e.x-s.x,e.y-s.y)||1;
 if(d>26){s.x+=(e.x-s.x)/d*2.9;s.y+=(e.y-s.y)/d*2.9}
-else if(s.cd<=0){s.cd=0.45*Math.pow(0.85,supports.haste);e.hp-=6*skills.summon.lv*dmgMul()*(1+supports.bigsummon*0.8);burst(e.x,e.y,'#c9a0ff',6)}});
+else if(s.cd<=0){s.cd=0.45*Math.pow(0.85,supports.haste);e.hp-=6*skills.summon.lv*dmgMul()*(1+supports.bigsummon*0.8);burst(e.x,e.y,'#c9a0ff',6);if(supports.lifesteal)p.hp=Math.min(p.maxhp,p.hp+0.3)}});
 p.hp=Math.min(p.maxhp,p.hp+passives.regen*0.5/60);
 enemies=enemies.filter(e=>{let d=Math.hypot(p.x-e.x,p.y-e.y)||1;
 let slow=(skills.frost.lv&&d<100*areaMul())?0.5:1;
 if(slow<1)e.hp-=0.14*skills.frost.lv*dmgMul();
 e.x+=(p.x-e.x)/d*e.sp*slow;e.y+=(p.y-e.y)/d*e.sp*slow;
-if(skills.orbit.lv)for(let i=0;i<skills.orbit.lv;i++){let a=t*2.8+i*6.28/skills.orbit.lv;
+if(skills.orbit.lv)for(let i=0;i<skills.orbit.lv;i++){let a=t*(2.8+supports.haste*0.9)+i*6.28/skills.orbit.lv;
 let ox=p.x+Math.cos(a)*54,oy=p.y+Math.sin(a)*54;
 if(Math.hypot(e.x-ox,e.y-oy)<26){e.hp-=0.4*dmgMul();burst(e.x,e.y,'#f2b04a',1)}}
 if(d<27){p.hp-=0.35;if(p.hp<=0&&!over){over=true;burst(p.x,p.y,'#e88a8a',40);
@@ -141,8 +144,12 @@ shots=shots.filter(s=>{s.x+=s.vx;s.y+=s.vy;let hit=false;
 enemies.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<19&&!e['hit'+s.id]){e.hp-=s.dmg;hit=true;
 burst(s.x,s.y,'#f2b04a',5);
 if(supports.explode){burst(s.x,s.y,'#e88a8a',14);
-enemies.forEach(e2=>{if(Math.hypot(e2.x-s.x,e2.y-s.y)<55*areaMul())e2.hp-=s.dmg*0.6})}
-if(s.pierce>0){s.pierce--;hit=false}}});
+enemies.forEach(e2=>{if(Math.hypot(e2.x-s.x,e2.y-s.y)<55*areaMul())e2.hp-=s.dmg*0.6});
+if(supports.multi&&Math.random()<0.5)for(let i=0;i<4;i++){let a=Math.random()*6.28;
+shots.push({x:s.x,y:s.y,vx:Math.cos(a)*4,vy:Math.sin(a)*4,dmg:s.dmg*0.5,pierce:0,cluster:1})}}
+if(s.pierce>0){s.pierce--;hit=false;
+if(skills.chain.lv){burst(e.x,e.y,'#8fd8ff',8);
+enemies.forEach(e2=>{if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<90)e2.hp-=s.dmg*0.5})}}}
 return!hit&&s.x>-20&&s.x<W+20&&s.y>-20&&s.y<PLAY_H+20});
 gems=gems.filter(g=>{let gd=Math.hypot(g.x-p.x,g.y-p.y)||1;
 if(gd<95*(1+passives.magnet*0.6)&&gd>24){g.x+=(p.x-g.x)/gd*3.4;g.y+=(p.y-g.y)/gd*3.4}
@@ -191,7 +198,7 @@ ctx.fillStyle='#e88a8a';ctx.fillRect(e.x-13,e.y-24,26*Math.max(0,e.hp/e.maxhp),4
 summons.forEach(s=>{if(takoImg.complete&&takoImg.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,15,0,6.28);ctx.clip();
 let ss=36+supports.bigsummon*14;ctx.drawImage(takoImg,s.x-ss/2,s.y-ss/2,ss,ss);ctx.restore()}else drawTako(s.x,s.y,0.8,'#a58fe0')});
 shots.forEach(s=>drawCookie(s.x,s.y,7));
-if(skills.orbit.lv)for(let i=0;i<skills.orbit.lv;i++){let a=t*2.8+i*6.28/skills.orbit.lv;
+if(skills.orbit.lv)for(let i=0;i<skills.orbit.lv;i++){let a=t*(2.8+supports.haste*0.9)+i*6.28/skills.orbit.lv;
 drawCookie(p.x+Math.cos(a)*54,p.y+Math.sin(a)*54,10)}
 parts.forEach(pt=>{ctx.globalAlpha=pt.life/22;ctx.fillStyle=pt.color;
 ctx.beginPath();ctx.arc(pt.x,pt.y,3,0,6.28);ctx.fill();ctx.globalAlpha=1});

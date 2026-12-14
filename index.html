@@ -182,16 +182,18 @@ let g=all[Math.floor(Math.random()*all.length)];meta.gems[g]=(meta.gems[g]||0)+1
 document.getElementById('msg').textContent=(meta.gems[g]==1?'解鎖新寶石：':'寶石強化：')+g+' Lv.'+meta.gems[g]}
 return false}return true});
 shots=shots.filter(s=>{s.x+=s.vx;s.y+=s.vy;let hit=false;
-enemies.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<19&&!e['hit'+s.id]){e.hp-=s.dmg;hit=true;
-burst(s.x,s.y,'#f2b04a',5);
-if(supports.explode){burst(s.x,s.y,'#e88a8a',14);
-enemies.forEach(e2=>{if(Math.hypot(e2.x-s.x,e2.y-s.y)<55*areaMul())e2.hp-=s.dmg*0.6});
-if(supports.multi&&Math.random()<0.5)for(let i=0;i<4;i++){let a=Math.random()*6.28;
-shots.push({x:s.x,y:s.y,vx:Math.cos(a)*4,vy:Math.sin(a)*4,dmg:s.dmg*0.5,pierce:0,cluster:1})}}
-if(s.pierce>0){s.pierce--;hit=false;
-if(skills.chain.lv){burst(e.x,e.y,'#8fd8ff',8);
-enemies.forEach(e2=>{if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<90)e2.hp-=s.dmg*0.5})}}});
-return!hit&&s.x>-20&&s.x<W+20&&s.y>-20&&s.y<PLAY_H+20});
+enemies.forEach(e=>{
+ if(Math.hypot(e.x-s.x,e.y-s.y)<19){
+  e.hp-=s.dmg;hit=true;burst(s.x,s.y,'#f2b04a',5);
+  if(supports.explode){burst(s.x,s.y,'#e88a8a',14);
+   enemies.forEach(e2=>{if(Math.hypot(e2.x-s.x,e2.y-s.y)<55*areaMul())e2.hp-=s.dmg*0.6});
+   if(supports.multi&&Math.random()<0.5)for(let i=0;i<4;i++){let a=Math.random()*6.28;
+    shots.push({x:s.x,y:s.y,vx:Math.cos(a)*4,vy:Math.sin(a)*4,dmg:s.dmg*0.5,pierce:0})}}
+  if(s.pierce>0){s.pierce--;hit=false;
+   if(skills.chain.lv){burst(e.x,e.y,'#8fd8ff',8);
+    enemies.forEach(e2=>{if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<90)e2.hp-=s.dmg*0.5})}}
+ }});
+return !hit&&s.x>-20&&s.x<W+20&&s.y>-20&&s.y<PLAY_H+20});
 gems=gems.filter(g=>{let gd=Math.hypot(g.x-p.x,g.y-p.y)||1;
 if(gd<95*(1+passives.magnet*0.6)&&gd>24){g.x+=(p.x-g.x)/gd*3.4;g.y+=(p.y-g.y)/gd*3.4}
 if(gd<24){cookies++;p.exp+=1+(meta.talents.exp||0)*0.2;p.hp=Math.min(p.maxhp,p.hp+skills.heal.lv*0.7);

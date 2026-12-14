@@ -35,7 +35,6 @@ let enemies=[],shots=[],gems=[],parts=[],summons=[],keys={},t=0,cookies=0,over=f
 let skills={bolt:{lv:1,cd:0},orbit:{lv:0},nova:{lv:0,cd:0},heal:{lv:0},chain:{lv:0,cd:0},frost:{lv:0},summon:{lv:0}};
 let passives={crit:0,magnet:0,regen:0,area:0},talents={dmg:0,spd:0,hp:0};
 let supports={multi:0,pierce:0,explode:0,lifesteal:0,haste:0,chainplus:0,bigsummon:0};
-meta.loadout.supports.forEach(k=>{if(k in supports&&(meta.gems[k]||0)>0)supports[k]=1});
 let joy={active:false,ox:210,oy:535,dx:0,dy:0};
 let meta=JSON.parse(localStorage.getItem('smol-ina-meta')||'{"points":0,"talents":{}}');
 if(!meta.gems)meta.gems={bolt:1};

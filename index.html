@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <!-- Smol Ina Survivor (c) 2026 yorunoaria. All rights reserved. -->
-<title>Cookie Survivor</title>
+<title>Pudding Survivor</title>
 <style>body{margin:0;background:radial-gradient(ellipse at top,#2a1f52,#14101f 70%);min-height:100vh;color:#f5f0ff;font-family:sans-serif;text-align:center;overflow:hidden}
 #hud{position:fixed;top:0;left:0;right:0;z-index:4;padding:10px;font-weight:700;color:#f2b04a;font-size:17px;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none}
 canvas{position:fixed;inset:0;display:block;touch-action:none;width:100vw;height:100dvh}
@@ -13,10 +13,10 @@ background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:16px;min
 <canvas id="cv" width="420" height="600"></canvas>
 <div id="msg">下方搖桿移動，武器自動攻擊。撿餅乾升級選寶石。</div>
 <div id="home" style="position:fixed;inset:0;background:radial-gradient(ellipse at top,#352a5e,#14101f 75%);padding-top:9vh;z-index:7;text-align:center">
-<div style="font-size:44px;font-weight:800;color:#f5f0ff;text-shadow:0 4px 20px rgba(139,127,212,.6)">Cookie</div>
+<div style="font-size:44px;font-weight:800;color:#f5f0ff;text-shadow:0 4px 20px rgba(139,127,212,.6)">Pudding</div>
 <div style="font-size:22px;color:#f2b04a;font-weight:700;letter-spacing:4px;margin-bottom:6px">SURVIVOR</div>
 <div style="color:#c9bde8;margin-bottom:26px">Wah! 收集餅乾，組出你的 build</div>
-<div style="color:#8b7fd4;font-size:13px;margin:-18px 0 18px">v0.3.3</div>
+<div style="color:#8b7fd4;font-size:13px;margin:-18px 0 18px">v0.3.4</div>
 <button onclick="startGame()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:18px;border:0;border-radius:18px;background:linear-gradient(145deg,#f2b04a,#d98a2b);color:#241c42;font-size:20px;font-weight:800;min-height:60px;box-shadow:0 6px 20px rgba(242,176,74,.35)">開始遊戲</button>
 <button onclick="openTalent()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:16px;border:1px solid rgba(184,171,236,.4);border-radius:18px;background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:17px;font-weight:700;min-height:56px">天賦樹</button>
 <button onclick="openTalent()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:16px;border:1px solid rgba(184,171,236,.4);border-radius:18px;background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:17px;font-weight:700;min-height:56px">技能寶石組合</button>

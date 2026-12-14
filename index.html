@@ -2,11 +2,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Smol Ina Survivor</title>
 <style>body{margin:0;background:radial-gradient(ellipse at top,#2a1f52,#14101f 70%);min-height:100vh;color:#f5f0ff;font-family:sans-serif;text-align:center;overflow:hidden}
-#hud{padding:10px;font-weight:700;color:#f2b04a;font-size:17px;text-shadow:0 2px 8px rgba(242,176,74,.35)}canvas{display:block;margin:0 auto;touch-action:none;border-radius:12px}
+#hud{position:fixed;top:0;left:0;right:0;z-index:4;padding:10px;font-weight:700;color:#f2b04a;font-size:17px;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none}
+canvas{display:block;margin:0 auto;touch-action:none;width:min(100vw,calc(100dvh*0.7));height:min(100dvh,calc(100vw/0.7))}
 #choices{display:none;position:fixed;inset:0;background:rgba(10,6,24,.9);padding-top:14vh;z-index:5}
 #choices button{display:block;width:min(88vw,380px);margin:10px auto;padding:16px;border:0;border-radius:16px;
 background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:16px;min-height:58px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.4);border:1px solid rgba(184,171,236,.35)}
-#msg{color:#c9bde8;min-height:24px;padding:4px}</style></head><body>
+#msg{position:fixed;bottom:6px;left:0;right:0;z-index:4;color:#c9bde8;padding:4px;text-shadow:0 1px 6px #000;pointer-events:none;font-size:14px}</style></head><body>
 <div id="hud">Lv.<span id="lv">1</span> HP <span id="hp">100</span> 餅乾 <span id="ck">0</span> 時間 <span id="tm">0</span>s</div>
 <canvas id="cv" width="420" height="600"></canvas>
 <div id="msg">下方搖桿移動，武器自動攻擊。撿餅乾升級選寶石。</div>
@@ -14,7 +15,7 @@ background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:16px;min
 <div style="font-size:44px;font-weight:800;color:#f5f0ff;text-shadow:0 4px 20px rgba(139,127,212,.6)">Smol Ina</div>
 <div style="font-size:22px;color:#f2b04a;font-weight:700;letter-spacing:4px;margin-bottom:6px">SURVIVOR</div>
 <div style="color:#c9bde8;margin-bottom:26px">Wah! 收集餅乾，組出你的 build</div>
-<div style="color:#8b7fd4;font-size:13px;margin:-18px 0 18px">v0.3.0</div>
+<div style="color:#8b7fd4;font-size:13px;margin:-18px 0 18px">v0.3.1</div>
 <button onclick="startGame()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:18px;border:0;border-radius:18px;background:linear-gradient(145deg,#f2b04a,#d98a2b);color:#241c42;font-size:20px;font-weight:800;min-height:60px;box-shadow:0 6px 20px rgba(242,176,74,.35)">開始遊戲</button>
 <button onclick="openTalent()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:16px;border:1px solid rgba(184,171,236,.4);border-radius:18px;background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:17px;font-weight:700;min-height:56px">天賦樹</button>
 <button onclick="openTalent()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:16px;border:1px solid rgba(184,171,236,.4);border-radius:18px;background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:17px;font-weight:700;min-height:56px">技能寶石組合</button>
@@ -108,7 +109,7 @@ cv.addEventListener('pointermove',e=>{if(!joy.active)return;let r=cv.getBounding
 let x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
 joy.dx=x-joy.ox;joy.dy=y-joy.oy});
 addEventListener('pointerup',()=>{joy.active=false;joy.dx=0;joy.dy=0});
-function spawn(){let a=Math.random()*6.28,d=330;let hp=8+t*0.55+Math.pow(t/60,2)*2;
+function spawn(){let a=Math.random()*6.28,d=330;let hp=6+t*0.4+Math.pow(t/60,2)*2;
 enemies.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,hp,maxhp:hp,sp:0.75+Math.random()*0.5+t*0.004,r:15,wob:Math.random()*6})}
 function burst(x,y,color,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:22,color})}
 function levelUp(){paused=true;let opts=document.getElementById('opts');opts.innerHTML='';
@@ -132,7 +133,7 @@ if(joy.active&&(joy.dx||joy.dy)){let l=Math.hypot(joy.dx,joy.dy)||1;
 let m=Math.min(1,l/40);dx=joy.dx/l*m;dy=joy.dy/l*m}
 let sp=p.speed*(1+talents.spd*0.1);p.x+=dx*sp;p.y+=dy*sp;
 p.x=Math.max(18,Math.min(W-18,p.x));p.y=Math.max(18,Math.min(PLAY_H-18,p.y));
-if(Math.random()<0.02+t*0.0007)spawn();
+if(enemies.length<70&&Math.random()<0.009+t*0.00035)spawn();
 if(t>=600&&!bossSpawned){bossSpawned=true;
 enemies.push({x:p.x,y:40,hp:6000,maxhp:6000,sp:0.55,r:44,wob:0,boss:true});
 document.getElementById('msg').textContent='最終 Boss 出現了！巨大 Takodachi！'}
@@ -160,7 +161,7 @@ let e=enemies.reduce((a,en)=>Math.hypot(en.x-s.x,en.y-s.y)<Math.hypot(a.x-s.x,a.
 let d=Math.hypot(e.x-s.x,e.y-s.y)||1;
 if(d>26){s.x+=(e.x-s.x)/d*2.9;s.y+=(e.y-s.y)/d*2.9}
 else if(s.cd<=0){s.cd=0.45*Math.pow(0.85,supports.haste);e.hp-=6*skills.summon.lv*dmgMul()*(1+supports.bigsummon*0.8);burst(e.x,e.y,'#c9a0ff',6);if(supports.lifesteal)p.hp=Math.min(p.maxhp,p.hp+0.3)}});
-p.hp=Math.min(p.maxhp,p.hp+passives.regen*0.5/60);
+p.hp=Math.min(p.maxhp,p.hp+passives.regen*0.5/60);if(p.hurtCd>0)p.hurtCd--;
 enemies=enemies.filter(e=>{let d=Math.hypot(p.x-e.x,p.y-e.y)||1;
 let slow=(skills.frost.lv&&d<100*areaMul())?0.5:1;
 if(slow<1)e.hp-=0.14*skills.frost.lv*dmgMul();
@@ -168,7 +169,7 @@ e.x+=(p.x-e.x)/d*e.sp*slow;e.y+=(p.y-e.y)/d*e.sp*slow;
 if(skills.orbit.lv)for(let i=0;i<skills.orbit.lv;i++){let a=t*(2.8+supports.haste*0.9)+i*6.28/skills.orbit.lv;
 let ox=p.x+Math.cos(a)*54,oy=p.y+Math.sin(a)*54;
 if(Math.hypot(e.x-ox,e.y-oy)<26){e.hp-=0.4*dmgMul();burst(e.x,e.y,'#f2b04a',1)}}
-if(d<27){p.hp-=0.35;if(p.hp<=0&&!over){over=true;burst(p.x,p.y,'#e88a8a',40);
+if(d<27&&!p.hurtCd){p.hurtCd=24;p.hp-=4;if(p.hp<=0&&!over){over=true;burst(p.x,p.y,'#e88a8a',40);
 let pts=Math.floor(cookies/10);meta.points+=pts;saveMeta();
 document.getElementById('deathinfo').innerHTML='存活 '+Math.floor(t)+' 秒<br>收集 '+cookies+' 片餅乾<br>獲得天賦點數 '+pts+'（累計 '+meta.points+'）';
 document.getElementById('death').style.display='block'}}

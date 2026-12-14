@@ -39,19 +39,19 @@ function openTalent(){document.getElementById('death').style.display='none';
 document.getElementById('talent').style.display='block';drawTalent()}
 function closeTalent(){document.getElementById('talent').style.display='none';restart()}
 function drawLoadout(){let el=document.getElementById('loadout');el.innerHTML='';
-let h=document.createElement('div');h.innerHTML='<h3>技能寶石組合</h3><div style="color:#c9bde8">選 1 顆主技能 + 最多 3 顆輔助，寶石靠打怪掉落，同名越多等級越高</div>';
+let h=document.createElement('div');h.innerHTML='<h3>技能寶石組合</h3><div style="color:#c9bde8">打怪掉寶石解鎖技能，同名再掉就是強化等級。選 1 顆主技能 + 最多 3 顆輔助</div>';
 el.appendChild(h);
 const SK={bolt:'餅乾飛彈',orbit:'環繞餅乾',nova:'Wah 新星',heal:'餅乾回復',chain:'連鎖閃電',frost:'寒冰光環',summon:'召喚 Takodachi'};
 const SU={multi:'多重投射',pierce:'穿透',explode:'爆炸',lifesteal:'吸血',haste:'快速施放',chainplus:'連鎖增幅',bigsummon:'巨型召喚'};
 Object.keys(SK).forEach(k=>{let n=meta.gems[k]||0;if(!n)return;
 let b=document.createElement('button');
 b.style.cssText='margin:4px;padding:10px 14px;border:0;border-radius:999px;color:#fff;background:'+(meta.loadout.skill==k?'#f2b04a':'#46387a')+';min-height:44px';
-b.textContent='💎 '+SK[k]+' x'+n;b.onclick=()=>{meta.loadout.skill=k;saveMeta();drawLoadout()};el.appendChild(b)});
+b.textContent='💎 '+SK[k]+' Lv.'+Math.min(5,n)+'（'+n+' 顆）';b.onclick=()=>{meta.loadout.skill=k;saveMeta();drawLoadout()};el.appendChild(b)});
 let h2=document.createElement('div');h2.innerHTML='<div style="color:#c9bde8;margin-top:8px">輔助寶石（已選 '+meta.loadout.supports.length+'/3）</div>';el.appendChild(h2);
 Object.keys(SU).forEach(k=>{let n=meta.gems[k]||0;if(!n)return;
 let on=meta.loadout.supports.includes(k);let b=document.createElement('button');
 b.style.cssText='margin:4px;padding:10px 14px;border:0;border-radius:999px;color:#fff;background:'+(on?'#6aa8e8':'#46387a')+';min-height:44px';
-b.textContent='🔷 '+SU[k]+' x'+n;
+b.textContent='🔷 '+SU[k]+' Lv.'+Math.min(3,n)+'（'+n+' 顆）';
 b.onclick=()=>{if(on)meta.loadout.supports=meta.loadout.supports.filter(x=>x!=k);
 else if(meta.loadout.supports.length<3)meta.loadout.supports.push(k);
 saveMeta();drawLoadout()};el.appendChild(b)})}
@@ -158,7 +158,7 @@ gems.push({x:e.x,y:e.y});burst(e.x,e.y,'#b8abec',10);
 if(supports.lifesteal)p.hp=Math.min(p.maxhp,p.hp+supports.lifesteal*0.8);
 if(Math.random()<(e.boss?1:0.012)){let all=['bolt','orbit','nova','heal','chain','frost','summon','multi','pierce','explode','lifesteal','haste','chainplus','bigsummon'];
 let g=all[Math.floor(Math.random()*all.length)];meta.gems[g]=(meta.gems[g]||0)+1;saveMeta();
-document.getElementById('msg').textContent='掉落技能寶石：'+g+'（累計 '+meta.gems[g]+' 顆，遊戲外選單組合）'}
+document.getElementById('msg').textContent=(meta.gems[g]==1?'解鎖新寶石：':'寶石強化：')+g+' Lv.'+meta.gems[g]}
 return false}return true});
 shots=shots.filter(s=>{s.x+=s.vx;s.y+=s.vy;let hit=false;
 enemies.forEach(e=>{if(Math.hypot(e.x-s.x,e.y-s.y)<19&&!e['hit'+s.id]){e.hp-=s.dmg;hit=true;

@@ -1,29 +1,51 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smol Ina Cookie</title>
+<title>Smol Ina Roguelike</title>
 <style>body{margin:0;background:#14101f;color:#f5f0ff;font-family:sans-serif;text-align:center}
-h1{margin:24px 0 4px}.count{font-size:40px;font-weight:700;color:#f2b04a}
-#cookie{font-size:120px;background:none;border:0;cursor:pointer;padding:20px}
-#cookie:active{transform:scale(.94)}button.buy{background:#46387a;color:#fff;border:0;border-radius:999px;
-padding:14px 22px;margin:6px;font-size:16px;min-height:44px}button.buy:disabled{opacity:.4}
-.msg{min-height:28px;color:#c9bde8}</style></head><body>
-<h1>Smol Ina Cookie</h1><div class="msg" id="msg">Wah! Give me cookies, Takodachi.</div>
-<div class="count"><span id="n">0</span> 🍪</div>
-<button id="cookie">🍪</button>
-<div><button class="buy" id="b1">Takodachi 幫手 +1/秒（50）</button>
-<button class="buy" id="b2">烤箱 +5/秒（300）</button>
-<button class="buy" id="b3">餅乾工廠 +25/秒（1500）</button></div>
-<div class="msg">每秒 <span id="ps">0</span> 片</div>
+h1{margin:16px 0 4px;font-size:24px}.stats{color:#f2b04a;font-weight:700;margin:6px}
+#grid{display:grid;grid-template-columns:repeat(9,34px);gap:2px;justify-content:center;margin:10px}
+.cell{width:34px;height:34px;background:#241c42;border-radius:6px;font-size:22px;line-height:34px}
+.wall{background:#0d0a18}.pad button{width:56px;height:56px;margin:3px;border:0;border-radius:14px;
+background:#46387a;color:#fff;font-size:22px}.msg{min-height:26px;color:#c9bde8;padding:0 12px}
+button.act{background:#f2b04a;color:#241c42;border:0;border-radius:999px;padding:12px 22px;font-weight:700;margin:8px}</style>
+</head><body><h1>Smol Ina Roguelike</h1>
+<div class="stats">層 <span id="floor">1</span>・HP <span id="hp">20</span>・餅乾 <span id="cookies">0</span>・攻擊 <span id="atk">3</span></div>
+<div id="grid"></div><div class="msg" id="msg">Wah! 收集餅乾，找到樓梯下去。撞敵人就是攻擊。</div>
+<div class="pad"><button onclick="move(0,-1)">▲</button><br>
+<button onclick="move(-1,0)">◀</button><button onclick="move(0,1)">▼</button><button onclick="move(1,0)">▶</button></div>
+<button class="act" onclick="reset()">重新開始</button>
 <script>
-let s=JSON.parse(localStorage.getItem('smol-ina-cookie')||'{"n":0,"a":0,"b":0,"c":0}');
-const $=id=>document.getElementById(id),msgs=["More cookies!","I'm an idol, feed me.","Insolent Takodachi, faster!","Wah!","Cookies are mine."];
-function ps(){return s.a+s.b*5+s.c*25}
-function draw(){$('n').textContent=Math.floor(s.n);$('ps').textContent=ps();
-$('b1').disabled=s.n<50;$('b2').disabled=s.n<300;$('b3').disabled=s.n<1500;
-localStorage.setItem('smol-ina-cookie',JSON.stringify(s))}
-$('cookie').onclick=()=>{s.n++;if(Math.random()<.08)$('msg').textContent=msgs[Math.floor(Math.random()*msgs.length)];draw()};
-$('b1').onclick=()=>{if(s.n>=50){s.n-=50;s.a++;draw()}};
-$('b2').onclick=()=>{if(s.n>=300){s.n-=300;s.b++;draw()}};
-$('b3').onclick=()=>{if(s.n>=1500){s.n-=1500;s.c++;draw()}};
-setInterval(()=>{s.n+=ps()/10;draw()},100);draw();
+const W=9,H=9;let g,p,floor,hp,cookies,atk,over;
+function reset(){floor=1;hp=20;cookies=0;atk=3;over=false;gen();draw()}
+function gen(){g=[];for(let y=0;y<H;y++){g[y]=[];for(let x=0;x<W;x++)
+g[y][x]=(x==0||y==0||x==W-1||y==H-1||Math.random()<.12)?'#':'.'}
+p={x:1,y:1};g[1][1]='.';
+let placed=0;while(placed<3+floor){let x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2));
+if(g[y][x]=='.'&&!(x==1&&y==1)){g[y][x]='E';placed++}}
+placed=0;while(placed<4){let x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2));
+if(g[y][x]=='.'){g[y][x]='C';placed++}}
+let sx,sy;do{sx=1+Math.floor(Math.random()*(W-2));sy=1+Math.floor(Math.random()*(H-2))}while(g[sy][sx]!='.'||(sx<4&&sy<4));
+g[sy][sx]='S'}
+function draw(){const el=document.getElementById('grid');el.innerHTML='';
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let d=document.createElement('div');d.className='cell';
+let c=g[y][x];if(x==p.x&&y==p.y)d.textContent='🐙';
+else if(c=='#'){d.className+=' wall';d.textContent=''}
+else d.textContent=c=='E'?'👾':c=='C'?'🍪':c=='S'?'🪜':'';
+el.appendChild(d)}
+floorEl(); }
+function floorEl(){document.getElementById('floor').textContent=floor;
+document.getElementById('hp').textContent=hp;document.getElementById('cookies').textContent=cookies;
+document.getElementById('atk').textContent=atk}
+function say(t){document.getElementById('msg').textContent=t}
+function move(dx,dy){if(over)return;let x=p.x+dx,y=p.y+dy,c=g[y][x];
+if(c=='#'){say('牆。Smol Ina 不走牆。');return}
+if(c=='E'){let dmg=1+Math.floor(Math.random()*floor);hp-=dmg;g[y][x]='.';cookies+=2;
+say('打倒敵人，掉 2 片餅乾，HP -'+dmg);
+if(hp<=0){over=true;say('倒下了。收集 '+cookies+' 片餅乾，到了第 '+floor+' 層。按重新開始。')} }
+else if(c=='C'){cookies++;g[y][x]='.';say('餅乾 +1。都是 Smol Ina 的。')}
+else if(c=='S'){floor++;hp+=3;if(floor%3==0)atk++;gen();say('第 '+floor+' 層。HP +3'+(floor%3==0?'，攻擊 +1':''));draw();return}
+p={x,y};draw()}
+document.addEventListener('keydown',e=>{let m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+if(m)move(m[0],m[1])});
+reset();
 </script></body></html>

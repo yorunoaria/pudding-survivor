@@ -41,6 +41,102 @@
    "name": "召喚 Takodachi",
    "icon": "💎",
    "desc": "小章魚主動追打最近的敵人"
+  },
+  {
+   "id": "arc",
+   "name": "電弧",
+   "icon": "💎",
+   "desc": "閃電自動跳躍敵人",
+   "tags": [
+    "lightning",
+    "chain"
+   ]
+  },
+  {
+   "id": "fireball",
+   "name": "火球",
+   "icon": "💎",
+   "desc": "大火球命中爆炸",
+   "tags": [
+    "fire",
+    "projectile",
+    "aoe"
+   ]
+  },
+  {
+   "id": "frostbolt",
+   "name": "冰霜飛彈",
+   "icon": "💎",
+   "desc": "冰彈穿透並減速",
+   "tags": [
+    "cold",
+    "projectile"
+   ]
+  },
+  {
+   "id": "raise",
+   "name": "召喚骷髏章魚",
+   "icon": "💎",
+   "desc": "召喚近戰小章魚群",
+   "tags": [
+    "minion"
+   ]
+  },
+  {
+   "id": "aura",
+   "name": "餅乾光環",
+   "icon": "💎",
+   "desc": "常駐光環強化周圍友軍",
+   "tags": [
+    "aura",
+    "spirit"
+   ]
+  },
+  {
+   "id": "curse",
+   "name": "詛咒：脆弱",
+   "icon": "💎",
+   "desc": "範圍敵人受到更多傷害",
+   "tags": [
+    "curse"
+   ]
+  },
+  {
+   "id": "totem",
+   "name": "餅乾圖騰",
+   "icon": "💎",
+   "desc": "放置圖騰自動射擊",
+   "tags": [
+    "totem"
+   ]
+  },
+  {
+   "id": "trap",
+   "name": "餅乾陷阱",
+   "icon": "💎",
+   "desc": "敵人踩到爆炸",
+   "tags": [
+    "trap"
+   ]
+  },
+  {
+   "id": "dash",
+   "name": "章魚衝刺",
+   "icon": "💎",
+   "desc": "快速位移並留下墨水",
+   "tags": [
+    "movement"
+   ]
+  },
+  {
+   "id": "herald",
+   "name": "餅乾使者",
+   "icon": "💎",
+   "desc": "擊殺敵人時爆炸",
+   "tags": [
+    "herald",
+    "spirit"
+   ]
   }
  ],
  "supports": [
@@ -85,6 +181,146 @@
    "name": "巨型召喚",
    "icon": "🔷",
    "desc": "Takodachi 變大、傷害 +80%"
+  },
+  {
+   "id": "addedfire",
+   "name": "附加火焰傷害",
+   "icon": "🔷",
+   "desc": "擊中附加火焰，點燃敵人",
+   "trigger": "on-hit"
+  },
+  {
+   "id": "addedcold",
+   "name": "附加冰冷傷害",
+   "icon": "🔷",
+   "desc": "擊中附加冰冷，凍結敵人",
+   "trigger": "on-hit"
+  },
+  {
+   "id": "addedlightning",
+   "name": "附加閃電傷害",
+   "icon": "🔷",
+   "desc": "擊中附加閃電，感電敵人",
+   "trigger": "on-hit"
+  },
+  {
+   "id": "castoncrit",
+   "name": "暴擊觸發施法",
+   "icon": "🔷",
+   "desc": "暴擊時自動施放連結技能",
+   "trigger": "on-crit"
+  },
+  {
+   "id": "castonkill",
+   "name": "擊殺觸發施法",
+   "icon": "🔷",
+   "desc": "擊殺時自動施放連結技能",
+   "trigger": "on-kill"
+  },
+  {
+   "id": "castwhendamage",
+   "name": "受傷觸發施法",
+   "icon": "🔷",
+   "desc": "受到傷害時自動施放",
+   "trigger": "on-damage-taken"
+  },
+  {
+   "id": "miniondamage",
+   "name": "召喚物傷害",
+   "icon": "🔷",
+   "desc": "召喚物傷害提高",
+   "trigger": "passive"
+  },
+  {
+   "id": "minionspeed",
+   "name": "召喚物速度",
+   "icon": "🔷",
+   "desc": "召喚物移動攻擊更快",
+   "trigger": "passive"
+  },
+  {
+   "id": "increasedarea",
+   "name": "範圍擴大",
+   "icon": "🔷",
+   "desc": "技能範圍變大",
+   "trigger": "passive"
+  },
+  {
+   "id": "concentrated",
+   "name": "集中效應",
+   "icon": "🔷",
+   "desc": "範圍變小、傷害大增",
+   "trigger": "passive"
+  },
+  {
+   "id": "spellcascade",
+   "name": "法術串連",
+   "icon": "🔷",
+   "desc": "技能在前方連續施放三次",
+   "trigger": "on-cast"
+  },
+  {
+   "id": "unleash",
+   "name": "解封",
+   "icon": "🔷",
+   "desc": "蓄積層數一次爆發多次施放",
+   "trigger": "on-cast"
+  },
+  {
+   "id": "impale",
+   "name": "穿刺",
+   "icon": "🔷",
+   "desc": "擊中留下穿刺，後續攻擊引爆",
+   "trigger": "on-hit"
+  },
+  {
+   "id": "bleed",
+   "name": "流血",
+   "icon": "🔷",
+   "desc": "擊中造成持續流血",
+   "trigger": "on-hit"
+  },
+  {
+   "id": "poison",
+   "name": "中毒",
+   "icon": "🔷",
+   "desc": "擊中疊加中毒持續傷害",
+   "trigger": "on-hit"
+  },
+  {
+   "id": "ignite",
+   "name": "點燃增幅",
+   "icon": "🔷",
+   "desc": "點燃傷害大幅提高",
+   "trigger": "on-hit"
+  },
+  {
+   "id": "fork",
+   "name": "分叉",
+   "icon": "🔷",
+   "desc": "投射物擊中後分叉成兩個",
+   "trigger": "on-hit"
+  },
+  {
+   "id": "returnproj",
+   "name": "投射物返回",
+   "icon": "🔷",
+   "desc": "投射物飛出後返回",
+   "trigger": "on-cast"
+  },
+  {
+   "id": "barrage",
+   "name": "彈幕",
+   "icon": "🔷",
+   "desc": "投射物改成連續掃射",
+   "trigger": "on-cast"
+  },
+  {
+   "id": "echo",
+   "name": "法術回響",
+   "icon": "🔷",
+   "desc": "技能自動再施放一次",
+   "trigger": "on-cast"
   }
  ],
  "talents": [
@@ -161,5 +397,34 @@
    "name": "電爆",
    "desc": "電死的敵人爆炸"
   }
- ]
+ ],
+ "spirit": [
+  {
+   "id": "herald-cookie",
+   "name": "餅乾使者",
+   "desc": "擊殺爆炸，佔精魂"
+  },
+  {
+   "id": "aura-damage",
+   "name": "傷害光環",
+   "desc": "常駐增傷，佔精魂"
+  },
+  {
+   "id": "aura-speed",
+   "name": "速度光環",
+   "desc": "常駐加速，佔精魂"
+  },
+  {
+   "id": "guardian",
+   "name": "守護章魚",
+   "desc": "常駐召喚，佔精魂"
+  }
+ ],
+ "system": {
+  "supportSocketsStart": 2,
+  "supportSocketsMax": 5,
+  "gemLevelMax": 20,
+  "qualityMax": 20,
+  "note": "數值靠升級，特效靠寶石；輔助階級 I-V；未切割寶石掉落自己選切"
+ }
 }

@@ -1,0 +1,165 @@
+{
+ "skills": [
+  {
+   "id": "bolt",
+   "name": "餅乾飛彈",
+   "icon": "💎",
+   "desc": "自動射向敵人，多一發"
+  },
+  {
+   "id": "orbit",
+   "name": "環繞餅乾",
+   "icon": "💎",
+   "desc": "餅乾繞著你轉，碰到的敵人受傷"
+  },
+  {
+   "id": "nova",
+   "name": "Wah 新星",
+   "icon": "💎",
+   "desc": "每 3.5 秒震退並傷害周圍敵人"
+  },
+  {
+   "id": "heal",
+   "name": "餅乾回復",
+   "icon": "💎",
+   "desc": "撿餅乾時回復 HP"
+  },
+  {
+   "id": "chain",
+   "name": "連鎖閃電",
+   "icon": "💎",
+   "desc": "閃電在敵人間跳躍"
+  },
+  {
+   "id": "frost",
+   "name": "寒冰光環",
+   "icon": "💎",
+   "desc": "光環內敵人變慢並持續受傷"
+  },
+  {
+   "id": "summon",
+   "name": "召喚 Takodachi",
+   "icon": "💎",
+   "desc": "小章魚主動追打最近的敵人"
+  }
+ ],
+ "supports": [
+  {
+   "id": "multi",
+   "name": "多重投射",
+   "icon": "🔷",
+   "desc": "飛彈 +1 發，傷害 -10%"
+  },
+  {
+   "id": "pierce",
+   "name": "穿透",
+   "icon": "🔷",
+   "desc": "飛彈穿過敵人繼續飛"
+  },
+  {
+   "id": "explode",
+   "name": "爆炸",
+   "icon": "🔷",
+   "desc": "飛彈命中時爆炸範圍傷害"
+  },
+  {
+   "id": "lifesteal",
+   "name": "吸血",
+   "icon": "🔷",
+   "desc": "擊殺敵人回復 HP"
+  },
+  {
+   "id": "haste",
+   "name": "快速施放",
+   "icon": "🔷",
+   "desc": "所有技能冷卻 -15%"
+  },
+  {
+   "id": "chainplus",
+   "name": "連鎖增幅",
+   "icon": "🔷",
+   "desc": "閃電多跳 2 個敵人"
+  },
+  {
+   "id": "bigsummon",
+   "name": "巨型召喚",
+   "icon": "🔷",
+   "desc": "Takodachi 變大、傷害 +80%"
+  }
+ ],
+ "talents": [
+  {
+   "id": "crit",
+   "name": "暴擊",
+   "desc": "+10% 暴擊率，暴擊 3 倍傷害"
+  },
+  {
+   "id": "magnet",
+   "name": "磁鐵",
+   "desc": "餅乾自動飛向你的範圍 +60%"
+  },
+  {
+   "id": "regen",
+   "name": "回復",
+   "desc": "每秒回復 +0.5 HP"
+  },
+  {
+   "id": "area",
+   "name": "範圍",
+   "desc": "光環與新星範圍 +15%"
+  },
+  {
+   "id": "dmg",
+   "name": "傷害",
+   "desc": "傷害 +20%"
+  },
+  {
+   "id": "spd",
+   "name": "移速",
+   "desc": "移速 +10%"
+  },
+  {
+   "id": "hp",
+   "name": "生命",
+   "desc": "HP 上限 +25 並回復"
+  }
+ ],
+ "combos": [
+  {
+   "a": "multi",
+   "b": "explode",
+   "name": "子母餅乾",
+   "desc": "爆炸噴出子母餅乾"
+  },
+  {
+   "a": "pierce",
+   "b": "chain",
+   "name": "穿透電擊",
+   "desc": "穿過敵人時電擊周圍"
+  },
+  {
+   "a": "frost",
+   "b": "nova",
+   "name": "碎冰爆發",
+   "desc": "新星震退時碎冰傷害"
+  },
+  {
+   "a": "summon",
+   "b": "lifesteal",
+   "name": "章魚吸血",
+   "desc": "Takodachi 打人幫你回血"
+  },
+  {
+   "a": "orbit",
+   "b": "haste",
+   "name": "高速環繞",
+   "desc": "環繞餅乾轉更快"
+  },
+  {
+   "a": "chain",
+   "b": "explode",
+   "name": "電爆",
+   "desc": "電死的敵人爆炸"
+  }
+ ]
+}

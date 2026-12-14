@@ -26,11 +26,12 @@ let enemies=[],shots=[],gems=[],parts=[],summons=[],keys={},t=0,cookies=0,over=f
 let skills={bolt:{lv:1,cd:0},orbit:{lv:0},nova:{lv:0,cd:0},heal:{lv:0},chain:{lv:0,cd:0},frost:{lv:0},summon:{lv:0}};
 let passives={crit:0,magnet:0,regen:0,area:0},talents={dmg:0,spd:0,hp:0};
 let supports={multi:0,pierce:0,explode:0,lifesteal:0,haste:0,chainplus:0,bigsummon:0};
-meta.loadout.supports.forEach(k=>{if(k in supports)supports[k]=Math.min(3,meta.gems[k]||0)});
+meta.loadout.supports.forEach(k=>{if(k in supports&&(meta.gems[k]||0)>0)supports[k]=1});
 let joy={active:false,ox:210,oy:535,dx:0,dy:0};
 let meta=JSON.parse(localStorage.getItem('smol-ina-meta')||'{"points":0,"talents":{}}');
 if(!meta.gems)meta.gems={bolt:1};
 if(!meta.loadout)meta.loadout={skill:'bolt',supports:[]};
+if(!meta.skillLv)meta.skillLv={};
 const TALENTS=[['dmg','傷害 +10%',20],['hp','HP 上限 +20',20],['spd','移速 +6%',10],
 ['magnet','磁鐵範圍 +40%',10],['regen','回復 +0.4/秒',10],['crit','暴擊率 +5%',10],
 ['summon','開局召喚 1 隻 Takodachi',1],['orbit','開局環繞餅乾 1 顆',1],['exp','經驗 +20%',10]];
@@ -39,19 +40,26 @@ function openTalent(){document.getElementById('death').style.display='none';
 document.getElementById('talent').style.display='block';drawTalent()}
 function closeTalent(){document.getElementById('talent').style.display='none';restart()}
 function drawLoadout(){let el=document.getElementById('loadout');el.innerHTML='';
-let h=document.createElement('div');h.innerHTML='<h3>技能寶石組合</h3><div style="color:#c9bde8">打怪掉寶石解鎖技能，同名再掉就是強化等級。選 1 顆主技能 + 最多 3 顆輔助</div>';
+let h=document.createElement('div');h.innerHTML='<h3>技能寶石組合</h3><div style="color:#c9bde8">寶石是特殊效果，打怪掉落解鎖。技能等級另外用天賦點數升級。選 1 顆主技能 + 最多 3 顆輔助</div>';
 el.appendChild(h);
 const SK={bolt:'餅乾飛彈',orbit:'環繞餅乾',nova:'Wah 新星',heal:'餅乾回復',chain:'連鎖閃電',frost:'寒冰光環',summon:'召喚 Takodachi'};
 const SU={multi:'多重投射',pierce:'穿透',explode:'爆炸',lifesteal:'吸血',haste:'快速施放',chainplus:'連鎖增幅',bigsummon:'巨型召喚'};
 Object.keys(SK).forEach(k=>{let n=meta.gems[k]||0;if(!n)return;
 let b=document.createElement('button');
 b.style.cssText='margin:4px;padding:10px 14px;border:0;border-radius:999px;color:#fff;background:'+(meta.loadout.skill==k?'#f2b04a':'#46387a')+';min-height:44px';
-b.textContent='💎 '+SK[k]+' Lv.'+Math.min(5,n)+'（'+n+' 顆）';b.onclick=()=>{meta.loadout.skill=k;saveMeta();drawLoadout()};el.appendChild(b)});
+b.textContent='💎 '+SK[k]+' 技能Lv.'+(1+(meta.skillLv[k]||0))+'（寶石 '+n+' 顆）';b.onclick=()=>{meta.loadout.skill=k;saveMeta();drawLoadout()};el.appendChild(b)});
+let hu=document.createElement('div');hu.innerHTML='<div style="color:#c9bde8;margin-top:8px">技能升級（天賦點數，成本遞增）</div>';el.appendChild(hu);
+Object.keys(SK).forEach(k=>{if(!(meta.gems[k]||0))return;let lv=meta.skillLv[k]||0;let cost=(lv+1)*2;
+let b=document.createElement('button');
+b.style.cssText='margin:4px;padding:10px 14px;border:0;border-radius:999px;color:#fff;background:#46387a;min-height:44px';
+b.textContent=SK[k]+' 技能Lv.'+(1+lv)+' → '+(2+lv)+'（'+cost+' 點）';
+b.onclick=()=>{if(meta.points>=cost){meta.points-=cost;meta.skillLv[k]=lv+1;saveMeta();drawTalent()}};
+el.appendChild(b)});
 let h2=document.createElement('div');h2.innerHTML='<div style="color:#c9bde8;margin-top:8px">輔助寶石（已選 '+meta.loadout.supports.length+'/3）</div>';el.appendChild(h2);
 Object.keys(SU).forEach(k=>{let n=meta.gems[k]||0;if(!n)return;
 let on=meta.loadout.supports.includes(k);let b=document.createElement('button');
 b.style.cssText='margin:4px;padding:10px 14px;border:0;border-radius:999px;color:#fff;background:'+(on?'#6aa8e8':'#46387a')+';min-height:44px';
-b.textContent='🔷 '+SU[k]+' Lv.'+Math.min(3,n)+'（'+n+' 顆）';
+b.textContent='🔷 '+SU[k]+'（寶石 '+n+' 顆）';
 b.onclick=()=>{if(on)meta.loadout.supports=meta.loadout.supports.filter(x=>x!=k);
 else if(meta.loadout.supports.length<3)meta.loadout.supports.push(k);
 saveMeta();drawLoadout()};el.appendChild(b)})}
@@ -67,10 +75,10 @@ function restart(){p={x:210,y:220,hp:100+(meta.talents.hp||0)*20,maxhp:100+(meta
 enemies=[];shots=[];gems=[];parts=[];summons=[];t=0;cookies=0;over=false;paused=false;bossSpawned=false;
 skills={bolt:{lv:0,cd:0},orbit:{lv:meta.talents.orbit||0},nova:{lv:0,cd:0},heal:{lv:0},chain:{lv:0,cd:0},frost:{lv:0},summon:{lv:meta.talents.summon||0}};
 ['bolt','orbit','nova','heal','chain','frost','summon'].forEach(k=>{
-if(meta.loadout.skill==k)skills[k].lv=Math.max(skills[k].lv,Math.min(5,meta.gems[k]||0))});
+if(meta.loadout.skill==k&&(meta.gems[k]||0)>0)skills[k].lv=Math.max(skills[k].lv,1+(meta.skillLv[k]||0))});
 passives={crit:meta.talents.crit||0,magnet:meta.talents.magnet||0,regen:meta.talents.regen||0,area:0};
 supports={multi:0,pierce:0,explode:0,lifesteal:0,haste:0,chainplus:0,bigsummon:0};
-meta.loadout.supports.forEach(k=>{if(k in supports)supports[k]=Math.min(3,meta.gems[k]||0)});
+meta.loadout.supports.forEach(k=>{if(k in supports&&(meta.gems[k]||0)>0)supports[k]=1});
 talents={dmg:meta.talents.dmg||0,spd:0,hp:0};
 for(let i=0;i<(meta.talents.summon||0);i++)summons.push({x:p.x+30,y:p.y,cd:0});
 document.getElementById('death').style.display='none';

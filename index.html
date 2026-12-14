@@ -10,13 +10,22 @@ background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:16px;min
 <div id="hud">Lv.<span id="lv">1</span> HP <span id="hp">100</span> 餅乾 <span id="ck">0</span> 時間 <span id="tm">0</span>s</div>
 <canvas id="cv" width="420" height="600"></canvas>
 <div id="msg">下方搖桿移動，武器自動攻擊。撿餅乾升級選寶石。</div>
+<div id="home" style="position:fixed;inset:0;background:radial-gradient(ellipse at top,#352a5e,#14101f 75%);padding-top:9vh;z-index:7;text-align:center">
+<div style="font-size:44px;font-weight:800;color:#f5f0ff;text-shadow:0 4px 20px rgba(139,127,212,.6)">Smol Ina</div>
+<div style="font-size:22px;color:#f2b04a;font-weight:700;letter-spacing:4px;margin-bottom:6px">SURVIVOR</div>
+<div style="color:#c9bde8;margin-bottom:26px">Wah! 收集餅乾，組出你的 build</div>
+<button onclick="startGame()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:18px;border:0;border-radius:18px;background:linear-gradient(145deg,#f2b04a,#d98a2b);color:#241c42;font-size:20px;font-weight:800;min-height:60px;box-shadow:0 6px 20px rgba(242,176,74,.35)">開始遊戲</button>
+<button onclick="openTalent()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:16px;border:1px solid rgba(184,171,236,.4);border-radius:18px;background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:17px;font-weight:700;min-height:56px">天賦樹</button>
+<button onclick="openTalent()" style="display:block;width:min(80vw,320px);margin:12px auto;padding:16px;border:1px solid rgba(184,171,236,.4);border-radius:18px;background:linear-gradient(145deg,#574a92,#3a2d6b);color:#fff;font-size:17px;font-weight:700;min-height:56px">技能寶石組合</button>
+<div id="homestats" style="color:#c9bde8;margin-top:22px;line-height:1.8"></div></div>
 <div id="talent" style="display:none;position:fixed;inset:0;background:rgba(10,6,24,.94);padding:5vh 0;overflow:auto;z-index:6">
 <h2>天賦樹</h2><div id="tpoints" style="color:#f2b04a;font-weight:700"></div><div id="loadout"></div><div id="tnodes"></div>
-<button onclick="closeTalent()" style="background:#f2b04a;color:#241c42;border:0;border-radius:999px;padding:14px 30px;font-weight:700;margin:12px">開始遊戲</button></div>
+<button onclick="closeTalent()" style="background:#f2b04a;color:#241c42;border:0;border-radius:999px;padding:14px 30px;font-weight:700;margin:12px">回首頁</button></div>
 <div id="death" style="display:none;position:fixed;inset:0;background:rgba(10,6,24,.9);padding-top:20vh;z-index:6">
 <h2>倒下了</h2><div id="deathinfo" style="color:#c9bde8;line-height:1.8"></div>
 <button onclick="restart()" style="background:#f2b04a;color:#241c42;border:0;border-radius:999px;padding:14px 30px;font-weight:700;margin:10px">再來一局</button>
-<button onclick="openTalent()" style="background:#46387a;color:#fff;border:0;border-radius:999px;padding:14px 30px;font-weight:700;margin:10px">天賦樹</button></div>
+<button onclick="openTalent()" style="background:#46387a;color:#fff;border:0;border-radius:999px;padding:14px 30px;font-weight:700;margin:10px">天賦樹</button>
+<button onclick="document.getElementById('death').style.display='none';showHome()" style="background:#46387a;color:#fff;border:0;border-radius:999px;padding:14px 30px;font-weight:700;margin:10px">回首頁</button></div>
 <div id="choices"><h2>升級！選一顆技能寶石</h2><div id="opts"></div></div>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -38,7 +47,11 @@ const TALENTS=[['dmg','傷害 +10%',20],['hp','HP 上限 +20',20],['spd','移速
 function saveMeta(){localStorage.setItem('smol-ina-meta',JSON.stringify(meta))}
 function openTalent(){document.getElementById('death').style.display='none';
 document.getElementById('talent').style.display='block';drawTalent()}
-function closeTalent(){document.getElementById('talent').style.display='none';restart()}
+function closeTalent(){document.getElementById('talent').style.display='none';showHome()}
+function showHome(){document.getElementById('home').style.display='block';
+let gems=Object.values(meta.gems).reduce((a,b)=>a+b,0);
+document.getElementById('homestats').innerHTML='天賦點數 '+meta.points+'・寶石 '+gems+' 顆<br>主技能 '+(meta.loadout.skill||'未選')+'・輔助 '+meta.loadout.supports.length+'/3'}
+function startGame(){document.getElementById('home').style.display='none';restart()}
 function drawLoadout(){let el=document.getElementById('loadout');el.innerHTML='';
 let h=document.createElement('div');h.innerHTML='<h3>技能寶石組合</h3><div style="color:#c9bde8">寶石是特殊效果，打怪掉落解鎖。技能等級另外用天賦點數升級。選 1 顆主技能 + 最多 3 顆輔助</div>';
 el.appendChild(h);
@@ -245,5 +258,5 @@ let jx=joy.ox+Math.max(-34,Math.min(34,joy.dx)),jy=joy.oy+Math.max(-34,Math.min(
 ctx.arc(joy.active?jx:joy.ox,joy.active?jy:joy.oy,20,0,6.28);ctx.fill();
 ctx.fillStyle='#c9bde8';ctx.font='13px sans-serif';ctx.textAlign='center';
 ctx.fillText('搖桿區',210,592);ctx.textAlign='left'}
-restart();openTalent();setInterval(()=>{step();draw()},1000/60);
+restart();showHome();setInterval(()=>{step();draw()},1000/60);
 </script></body></html>
